@@ -6848,6 +6848,7 @@
     }
 
     async function fbLogout() {
+        try { presenceLeave(); } catch(e) {}
         markSignedInDevice(false);
         await removePushToken();
         fbDetach();
@@ -9457,6 +9458,12 @@
             return;
         }
         const st = getAuctionState();
+        const presentAtStart = presentRoomMembers();
+        if (presentAtStart && presentAtStart.length) {
+            const here = new Set(presentAtStart.map(n => String(n).toLowerCase()));
+            st.liveJoinedMembers = (st.liveJoinedMembers || []).filter(u => here.has(String(u).toLowerCase()));
+            presentAtStart.forEach(n => { if (!st.liveJoinedMembers.includes(n)) st.liveJoinedMembers.push(n); });
+        }
         st.started = true;
         st.feed.unshift({
             text: `🚀 ${currentActorName()} started the Month ${pbPad(getCurrentChitMonth())} Auction! First bid starts at ₹500`,
@@ -10046,7 +10053,94 @@
                 <div class="wa-share-hint">Only you (and auction co-admins) see this. Members see their amount on Home after the result.</div>`;
     }
 
+
+    // ==========================================
+    // AUCTION ROOM PRESENCE – show only the members who are in the room right now
+    // presence/{username} = { name, month, inRoom, ts }   (written by each member's own phone)
+    // The listener runs only while this phone is in the room (keeps Firestore reads low).
+    // ==========================================
+    const PRESENCE = { inRoom: false, map: {}, unsub: null, timer: null, ready: false, failed: false };
+    const PRESENCE_FRESH_MS = 7 * 60 * 1000;   // a phone that vanished without saying bye disappears after 7 min
+    function presenceOn() { return FB_MODE && FB.on && FB.user && FB.F && !PRESENCE.failed; }
+    function presenceWrite(inRoom) {
+        if (!presenceOn()) return;
+        const F = FB.F;
+        F.setDoc(F.doc(FB.db, 'presence', FB.username), {
+            name: getChatActiveUser(), month: getCurrentChitMonth(), inRoom: !!inRoom, ts: Date.now()
+        }).catch(e => { console.warn('[presence]', e); if (e && e.code === 'permission-denied') PRESENCE.failed = true; });
+    }
+    function presenceEnter() {
+        if (PRESENCE.inRoom) return;
+        PRESENCE.inRoom = true;
+        if (!presenceOn()) return;
+        presenceWrite(true);
+        clearInterval(PRESENCE.timer);
+        PRESENCE.timer = setInterval(() => presenceWrite(true), 3 * 60 * 1000);
+        if (!PRESENCE.unsub) {
+            const F = FB.F;
+            PRESENCE.unsub = F.onSnapshot(F.collection(FB.db, 'presence'), qs => {
+                const m = {};
+                qs.forEach(d => { m[d.id] = d.data(); });
+                PRESENCE.map = m; PRESENCE.ready = true;
+                if (PRESENCE.inRoom) refreshAuctionRoomView();
+            }, e => { console.warn('[presence] listen', e); PRESENCE.failed = true; refreshAuctionRoomView(); });
+        }
+    }
+    // Leaving the room (back button, other tab, app minimised, logout)
+    function presenceLeave() {
+        if (!PRESENCE.inRoom) return;
+        PRESENCE.inRoom = false;
+        clearInterval(PRESENCE.timer); PRESENCE.timer = null;
+        if (PRESENCE.unsub) { try { PRESENCE.unsub(); } catch(e) {} PRESENCE.unsub = null; }
+        PRESENCE.ready = false;
+        presenceWrite(false);
+        // Before the auction starts, someone who leaves is no longer a bidder.
+        // (After the start we keep them, so a phone call can't make anyone "quit" by accident.)
+        try {
+            const st = getAuctionState();
+            const me = getChatActiveUser();
+            if (!st.started && !st.winner && Array.isArray(st.liveJoinedMembers) && st.liveJoinedMembers.includes(me)) {
+                st.liveJoinedMembers = st.liveJoinedMembers.filter(u => u !== me);
+                saveAuctionState(st);
+            }
+        } catch(e) {}
+    }
+    // Members in the room now (null = presence not available → old behaviour)
+    function presentRoomMembers() {
+        if (!FB_MODE || PRESENCE.failed || !PRESENCE.ready) return null;
+        const now = Date.now(), cur = getCurrentChitMonth();
+        const names = [];
+        Object.values(PRESENCE.map).forEach(p => {
+            if (p && p.inRoom && Number(p.month) === cur && now - (Number(p.ts) || 0) < PRESENCE_FRESH_MS && p.name) names.push(p.name);
+        });
+        const me = getChatActiveUser();
+        if (PRESENCE.inRoom && me && !names.includes(me)) names.unshift(me);
+        return names;
+    }
+    let _presenceRenderT = null;
+    function refreshAuctionRoomView() {
+        clearTimeout(_presenceRenderT);
+        _presenceRenderT = setTimeout(() => {
+            const active = document.querySelector('.nav-btn.active');
+            if (!active || active.getAttribute('data-tab') !== 'auction' || currentAuctionSubView !== 'room') return;
+            const ae = document.activeElement;
+            if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return; // don't disturb typing in chat
+            try { renderCanvasContent('auction', isBhagathUser()); } catch(e) {}
+        }, 250);
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { presenceLeave(); return; }
+        const active = document.querySelector('.nav-btn.active');
+        if (active && active.getAttribute('data-tab') === 'auction' && currentAuctionSubView === 'room') {
+            try { renderCanvasContent('auction', isBhagathUser()); } catch(e) {}
+        }
+    });
+    window.addEventListener('pagehide', () => { presenceLeave(); });
+
     function renderCanvasContent(tabName, isUserAdmin) {
+        // room presence follows what is on screen
+        if (tabName === 'auction' && currentAuctionSubView === 'room' && document.visibilityState === 'visible') presenceEnter();
+        else presenceLeave();
         if (getCurrentChitMonth() >= CHIT_TOTAL_MONTHS) setTimeout(() => { try { autoFinalizeLastMonth(); } catch(e) { console.warn(e); } }, 0);
         const canvas = document.getElementById('canvasArea');
         if (!canvas) return;
@@ -10369,7 +10463,7 @@
 
             // Register activeUser into liveJoinedMembers if currently in room
             if (!st.liveJoinedMembers) st.liveJoinedMembers = [];
-            if (currentAuctionSubView === 'room' && !st.liveJoinedMembers.includes(activeUser)) {
+            if (currentAuctionSubView === 'room' && document.visibilityState === 'visible' && !st.winner && !st.liveJoinedMembers.includes(activeUser)) {
                 st.liveJoinedMembers.push(activeUser);
                 saveAuctionState(st);
             }
@@ -10384,8 +10478,10 @@
             const takeHomePrize = st.basePot - st.currentBid;
             const dividendPerHead = st.currentBid > 0 ? Math.floor(st.currentBid / 20) : 0;
 
-            const joinedList = (st.liveJoinedMembers && st.liveJoinedMembers.length > 0) ? st.liveJoinedMembers : [activeUser];
-            const liveActiveCount = joinedList.filter(u => !st.quitMembers.includes(u) && !isPriorWinner(u)).length;
+            const poolList = (st.liveJoinedMembers && st.liveJoinedMembers.length > 0) ? st.liveJoinedMembers : [activeUser];
+            const presentNow = presentRoomMembers();
+            const joinedList = presentNow ? presentNow : poolList;   // chips: only members in the room now
+            const liveActiveCount = (st.started ? poolList : joinedList).filter(u => !st.quitMembers.includes(u) && !isPriorWinner(u)).length;
 
             if (currentAuctionSubView === 'lobby') {
                 // =========================================
@@ -10622,7 +10718,7 @@
                         <div class="live-participants-bar">
                             <div class="live-participants-header">
                                 <span class="live-participants-title">
-                                    <i class='bx bx-user-check'></i> Live Participants in Room (${joinedList.length} Joined)
+                                    <i class='bx bx-user-check'></i> Live Participants in Room (${joinedList.length} in room)
                                 </span>
                                 <span style="font-size: 11px; color: #ffd700; font-weight: 600;">
                                     ${liveActiveCount} Active in Bidding

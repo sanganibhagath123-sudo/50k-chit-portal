@@ -105,6 +105,12 @@ service cloud.firestore {
       allow read, write: if isOwner(name);
     }
 
+    // auction room presence: who is in the room right now (each member writes only their own)
+    match /presence/{name} {
+      allow read: if approved();
+      allow write: if isOwner(name);
+    }
+
     match /chat/{msgId} {
       allow read: if approved();
       allow create: if approved()

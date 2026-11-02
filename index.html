@@ -5412,6 +5412,54 @@
         .push-warn-chip { color: #fbbf24 !important; background: rgba(251, 191, 36, 0.12) !important; border: 1px solid rgba(251, 191, 36, 0.45) !important; white-space: nowrap; }
         [data-theme="light"] .push-warn-chip { color: #b45309 !important; background: #fffbeb !important; }
         .push-chip { border-color: rgba(255, 215, 0, 0.45) !important; }
+        .winner-gets-label { margin-top: 12px; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #94a3b8; }
+
+        /* =========================================
+           PHONE: floating glass bottom bar (capsule, see-through, gold active tab)
+           ========================================= */
+        @media (max-width: 640px) {
+            .liquid-nav {
+                left: 12px !important; right: 12px !important;
+                bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+                width: auto !important;
+                padding: 6px !important;
+                border-radius: 30px !important;
+                background: rgba(16, 18, 26, 0.55) !important;
+                -webkit-backdrop-filter: blur(22px) saturate(170%) !important; backdrop-filter: blur(22px) saturate(170%) !important;
+                border: 1px solid rgba(255, 255, 255, 0.12) !important;
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+            }
+            .nav-btn { height: 58px !important; border-radius: 24px !important; color: rgba(241, 245, 249, 0.92) !important; }
+            .nav-btn svg { width: 24px !important; height: 24px !important; stroke-width: 2.2; }
+            .nav-btn span, .nav-btn.active span { font-size: 11px !important; font-weight: 600 !important; }
+            .nav-btn .btn-content { position: relative; z-index: 1; }
+            .nav-btn.active { color: #ffd700 !important; }
+            .nav-btn.active::before {
+                content: '' !important; position: absolute !important;
+                top: 0 !important; bottom: 0 !important; left: 2px !important; right: 2px !important; height: auto !important;
+                border-radius: 24px !important;
+                background: radial-gradient(120% 90% at 50% 0%, rgba(255, 215, 0, 0.22), rgba(255, 215, 0, 0.06) 70%), rgba(255, 255, 255, 0.07) !important;
+                border: 1px solid rgba(255, 215, 0, 0.30) !important;
+                box-shadow: 0 0 18px rgba(255, 215, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+                animation: navPillIn .28s cubic-bezier(.34, 1.4, .64, 1);
+            }
+            @keyframes navPillIn { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+            .theme-btn { height: 58px !important; width: 42px !important; color: rgba(241, 245, 249, 0.85) !important; }
+            /* page content and toasts stay above the floating bar */
+            #portalScreen { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+            #fbToast { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+
+            [data-theme="light"] .liquid-nav {
+                background: rgba(255, 255, 255, 0.62) !important;
+                border-color: rgba(15, 23, 42, 0.08) !important;
+                box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+            }
+            [data-theme="light"] .nav-btn, [data-theme="light"] .theme-btn { color: #334155 !important; }
+            [data-theme="light"] .nav-btn.active { color: #b45309 !important; }
+            [data-theme="light"] .nav-btn.active::before {
+                background: rgba(212, 160, 23, 0.14) !important; border-color: rgba(180, 130, 0, 0.30) !important; box-shadow: none !important;
+            }
+        }
     </style>
 <script>
     // Signed in last time on this device? Show a small loading screen instead of the lamp while we check.
@@ -10504,7 +10552,7 @@
 
                 if (hasWinner) {
                     statusBadge = `<span class="live-status-chip chip-auction-closed" style="font-size: 13px; padding: 7px 16px;"><i class='bx bxs-trophy'></i> MONTH ${curLabel} COMPLETED</span>`;
-                    statusSub = `Winner: <b style="color: #4ade80;">${pbEsc(st.winner)}</b> • Final Bid: <b style="color: #ffd700;">₹${st.currentBid.toLocaleString('en-IN')}</b>`;
+                    statusSub = `Winner: <b style="color: #4ade80;">${pbEsc(st.winner)}</b> • Gets: <b style="color: #4ade80;">₹${(st.winnerPrize || Math.max(0, (st.basePot || 48500) - st.currentBid)).toLocaleString('en-IN')}</b>`;
                     buttonText = `<i class='bx bxs-door-open'></i> View Month ${curLabel} Auction Room (Settled)`;
                 } else if (isStarted) {
                     statusBadge = `<span class="live-status-chip chip-live-bidding" style="font-size: 13px; padding: 7px 16px;"><i class='bx bxs-broadcast'></i> LIVE BIDDING ACTIVE</span>`;
@@ -10735,10 +10783,22 @@
                                 <div style="padding: 10px 0;">
                                     <div style="font-size: 42px; margin-bottom: 6px;">🏆</div>
                                     <span style="font-size: 13px; color: #4ade80; text-transform: uppercase; font-weight: 800; letter-spacing: 1px;">MONTH ${pbPad(getCurrentChitMonth())} AUCTION WINNER</span>
-                                    <div class="hero-lead-bid-val" style="color: #4ade80 !important;">₹${st.currentBid.toLocaleString('en-IN')}</div>
-                                    <div class="hero-lead-bidder-name">Winner: <b style="color: #ffd700; font-size: 20px;">${st.winner}</b></div>
-                                    <div style="background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); border-radius: 14px; padding: 14px; max-width: 560px; margin: 0 auto; color: #f1f5f9; font-size: 14px;">
-                                        ✨ Take-Home Cash: <b style="color: #4ade80;">₹${(st.winnerPrize || takeHomePrize).toLocaleString('en-IN')}</b> | Dividend (20 Members): <b style="color: #38bdf8;">₹${st.dividend.toLocaleString('en-IN')} / member</b>
+                                    <div class="hero-lead-bidder-name" style="margin-top: 6px;">Winner: <b style="color: #ffd700; font-size: 22px;">${st.winner}</b></div>
+                                    <div class="winner-gets-label">Winner gets</div>
+                                    <div class="hero-lead-bid-val" style="color: #4ade80 !important;">₹${(st.winnerPrize || takeHomePrize).toLocaleString('en-IN')}</div>
+                                    <div class="auction-metrics-trio" style="max-width: 560px; margin: 14px auto 0;">
+                                        <div class="metric-trio-box">
+                                            <div class="trio-label">Winning Bid (Discount)</div>
+                                            <div class="trio-val" style="color: #ffd700;">₹${st.currentBid.toLocaleString('en-IN')}</div>
+                                        </div>
+                                        <div class="metric-trio-box">
+                                            <div class="trio-label">Dividend / Member</div>
+                                            <div class="trio-val" style="color: #38bdf8;">₹${Number(st.dividend || 0).toLocaleString('en-IN')}</div>
+                                        </div>
+                                        <div class="metric-trio-box">
+                                            <div class="trio-label">Members Pay</div>
+                                            <div class="trio-val" style="color: #f1f5f9;">₹${(CHIT_BASE_SHARE - (Number(st.dividend) || 0)).toLocaleString('en-IN')}</div>
+                                        </div>
                                     </div>
                                     <div style="max-width: 560px; margin: 12px auto 0;">${auctionShareButtonsHtml()}</div>
                                 </div>
@@ -12330,7 +12390,7 @@
         'Monthly Winners': 'నెలవారీ విజేతలు', '50K Chit Group • Who won each month': '50K చిట్ గ్రూప్ • ప్రతి నెల ఎవరు గెలిచారు',
         '👥 Visible to all members': '👥 అందరికీ కనిపిస్తుంది', 'Months Completed': 'పూర్తయిన నెలలు', 'Total Paid Out': 'మొత్తం బహుమతులు',
         'Highest Bid': 'అత్యధిక బిడ్', 'Avg Dividend / Member': 'సగటు డివిడెండ్ / సభ్యుడు', 'ALL 20 MONTHS': 'మొత్తం 20 నెలలు',
-        '⏳ In Progress': '⏳ జరుగుతోంది', 'No record': 'రికార్డ్ లేదు', 'You': 'మీరు', 'Final Bid': 'చివరి బిడ్', 'Take-home': 'చేతికి వచ్చేది',
+        '⏳ In Progress': '⏳ జరుగుతోంది', 'No record': 'రికార్డ్ లేదు', 'You': 'మీరు', 'Final Bid': 'చివరి బిడ్', 'Winner gets': 'విజేతకు వచ్చేది', 'Winning Bid (Discount)': 'గెలిచిన బిడ్ (డిస్కౌంట్)', 'Dividend / Member': 'డివిడెండ్ / సభ్యుడు', 'Members Pay': 'సభ్యులు కట్టేది', 'Take-home': 'చేతికి వచ్చేది',
         'Dividend / member': 'డివిడెండ్ / సభ్యుడు', 'Participants': 'పాల్గొన్నవారు', 'PARTICIPANTS': 'పాల్గొన్నవారు',
         '📱 Contact Details': '📱 సంప్రదింపు వివరాలు', 'WhatsApp Number': 'WhatsApp నంబర్', '💰 Prize Receiving Details': '💰 బహుమతి స్వీకరణ వివరాలు',
         'Your prize money will be sent to this UPI ID.': 'చిట్ గెలిచినప్పుడు డబ్బు ఈ UPI IDకి పంపుతారు.', '🛡️ Nominee': '🛡️ నామినీ',

@@ -6133,29 +6133,6 @@
                 </button>
             </div>
 
-            <div class="divider"></div>
-
-            <!-- Dark / Light Mode Switcher -->
-            <button class="theme-btn" id="theme-btn" aria-label="Dark Mode Toggle">
-                <div class="theme-icon-wrapper">
-                    <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </div>
-            </button>
         </nav>
     </div>
 
@@ -11500,7 +11477,6 @@
     // =========================================
     const navButtons = document.querySelectorAll(".nav-btn");
     const activePill = document.getElementById("active-pill");
-    const themeBtn = document.getElementById("theme-btn");
     const nav = document.getElementById("nav");
     const glare = document.getElementById("glare");
 
@@ -11531,16 +11507,6 @@
             // phone: a new tab opens from the top, like an app
             if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) { try { window.scrollTo(0, 0); } catch(e) {} }
         });
-    });
-
-    themeBtn.addEventListener("click", () => {
-        const isDark = root.getAttribute("data-theme") === "dark";
-        root.setAttribute("data-theme", isDark ? "light" : "dark");
-
-        setTimeout(() => {
-            const active = document.querySelector(".nav-btn.active");
-            if (active) updatePill(active);
-        }, 100);
     });
 
     window.addEventListener("resize", () => {

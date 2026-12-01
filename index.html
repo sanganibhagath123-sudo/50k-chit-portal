@@ -10294,22 +10294,27 @@
                         <!-- Ambient Warm Golden Festive Light Canopy -->
                         <div class="banner-ambient-canopy"></div>
 
-                        <!-- Realistic Natural Hanging Fairy Lights with Steady Warm Incandescent Glow -->
-                        <svg class="banner-fairy-canopy-svg" viewBox="0 0 900 44" preserveAspectRatio="none">
-                            <path class="fairy-wire-path" d="M0,6 Q112,24 225,6 Q337,24 450,6 Q562,24 675,6 Q787,24 900,6" />
-                            <path class="fairy-wire-path" d="M0,12 Q150,32 300,12 Q450,32 600,12 Q750,32 900,12" opacity="0.4" />
-                            <circle class="fairy-warm-bulb" cx="112" cy="24" r="4.5" />
-                            <circle class="fairy-warm-bulb-amber" cx="225" cy="6" r="3.5" />
-                            <circle class="fairy-warm-bulb" cx="337" cy="24" r="5" />
-                            <circle class="fairy-warm-bulb-ruby" cx="450" cy="6" r="3.5" />
-                            <circle class="fairy-warm-bulb" cx="562" cy="24" r="5" />
-                            <circle class="fairy-warm-bulb-amber" cx="675" cy="6" r="3.5" />
-                            <circle class="fairy-warm-bulb" cx="787" cy="24" r="4.5" />
-                            <circle class="fairy-warm-bulb-amber" cx="150" cy="32" r="4" />
-                            <circle class="fairy-warm-bulb" cx="300" cy="12" r="3.5" />
-                            <circle class="fairy-warm-bulb-ruby" cx="450" cy="32" r="4.5" />
-                            <circle class="fairy-warm-bulb" cx="600" cy="12" r="3.5" />
-                            <circle class="fairy-warm-bulb-amber" cx="750" cy="32" r="4" />
+                        <!-- Warm golden hanging fairy lights -->
+                        <svg class="banner-fairy-canopy-svg" viewBox="0 0 900 44" preserveAspectRatio="xMidYMin slice">
+                            <defs>
+                                <radialGradient id="chitBulbGlass" cx="42%" cy="38%" r="65%">
+                                    <stop offset="0" stop-color="#fffef2" />
+                                    <stop offset="0.65" stop-color="#fff0b0" />
+                                    <stop offset="1" stop-color="#e9a63b" />
+                                </radialGradient>
+                                <g id="chitGoldenBulb">
+                                    <path d="M0,-2 V3" stroke="#9b7948" stroke-width="1.4" />
+                                    <rect x="-2.2" y="2" width="4.4" height="3.5" rx="1" fill="#b68b50" />
+                                    <ellipse cx="0" cy="9" rx="3.5" ry="5" fill="url(#chitBulbGlass)" style="filter:drop-shadow(0 0 3px #ffd477) drop-shadow(0 0 6px #ffb52e)" />
+                                </g>
+                            </defs>
+                            <path class="fairy-wire-path" d="M0,5 Q112.5,25 225,5 Q337.5,25 450,5 Q562.5,25 675,5 Q787.5,25 900,5" />
+                            ${Array.from({length: 20}, (_, i) => {
+                                const x = 22.5 + i * 45;
+                                const u = (x % 225) / 225;
+                                const y = 5 + 40 * u * (1-u);
+                                return `<use href="#chitGoldenBulb" x="${x}" y="${y}" />`;
+                            }).join('')}
                         </svg>
 
                         <!-- Soft Ambient Festive Sparkles (Stationary, gentle warm glow) -->

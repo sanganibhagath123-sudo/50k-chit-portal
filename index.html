@@ -447,85 +447,6 @@
             text-shadow: none;
         }
 
-        /* Divider between Welcome text and announcements */
-        .top-bar-divider {
-            width: 1px;
-            height: 20px;
-            background: rgba(255, 215, 0, 0.3);
-            flex-shrink: 0;
-        }
-
-        [data-theme="light"] .top-bar-divider {
-            background: rgba(0, 0, 0, 0.15);
-        }
-
-        /* Sliding Announcements Ticker */
-        .announcement-ticker-container {
-            flex: 1;
-            margin: 0 16px;
-            overflow: hidden;
-            position: relative;
-            display: flex;
-            align-items: center;
-            height: 28px;
-            mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-            -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-        }
-
-        .ticker-track {
-            display: inline-flex;
-            align-items: center;
-            gap: 36px;
-            white-space: nowrap;
-            animation: marqueeSlide 24s linear infinite;
-        }
-
-        .ticker-track:hover {
-            animation-play-state: paused;
-        }
-
-        @keyframes marqueeSlide {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        .ticker-item {
-            font-size: 13px;
-            color: #cbd5e1;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 500;
-            letter-spacing: 0.2px;
-        }
-
-        .ticker-item i {
-            color: #ffd700;
-            font-size: 15px;
-        }
-
-        .ticker-dot {
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: rgba(255, 215, 0, 0.5);
-            display: inline-block;
-        }
-
-        [data-theme="light"] .ticker-item {
-            color: #475569;
-        }
-
-        [data-theme="light"] .ticker-item i {
-            color: #b8860b;
-        }
-
-        @media (max-width: 680px) {
-            .announcement-ticker-container {
-                display: none; /* Keep clean on small mobile devices or compact */
-            }
-        }
-
         .portal-logout-btn {
             background: rgba(255, 255, 255, 0.06);
             color: #f1f5f9;
@@ -855,30 +776,6 @@
             transition: all 0.5s cubic-bezier(0.1, 0.8, 0.3, 1);
         }
 
-        
-        /* Admin announcement edits */
-        .admin-edit-notice-btn {
-            background: rgba(255, 215, 0, 0.15);
-            border: 1px solid rgba(255, 215, 0, 0.4);
-            color: #ffd700;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            cursor: pointer;
-            margin-left: 8px;
-            display: none;
-            font-weight: 600;
-            transition: all 0.2s ease;
-        }
-
-        .admin-edit-notice-btn:hover {
-            background: #ffd700;
-            color: #000000;
-            box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
-        }
-
-        
-        
         
         /* =========================================
            SCROLL FIX & RESPONSIVE DESKTOP LAYOUT
@@ -2355,35 +2252,6 @@
             background: #b8860b;
         }
 
-        /* Tiny subtle edit icon button on the side */
-        .admin-edit-tiny-btn {
-            background: rgba(255, 215, 0, 0.08);
-            border: 1px solid rgba(255, 215, 0, 0.25);
-            color: #ffd700;
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            font-size: 15px;
-            cursor: pointer;
-            display: none; /* Shown only for Admin */
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-        }
-
-        .admin-edit-tiny-btn:hover {
-            background: #ffd700;
-            color: #0b0c10;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
-            transform: scale(1.05);
-        }
-
-        [data-theme="light"] .admin-edit-tiny-btn {
-            background: rgba(212, 175, 55, 0.12);
-            border-color: rgba(212, 175, 55, 0.3);
-            color: #b8860b;
-        }
-
         /* =========================================
            USERS DATA DEDICATED MODAL
            ========================================= */
@@ -2544,17 +2412,6 @@
         /* =========================================
            ADMIN ANNOUNCEMENT EDIT MODAL
            ========================================= */
-        #adminNoticeModal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            z-index: 250;
-            place-items: center;
-            padding: 20px;
-        }
 
         .admin-modal-card {
             background: #141722;
@@ -5141,7 +4998,6 @@
             }
             .welcome-left-group { width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; flex-shrink: 1 !important; }
             .portal-welcome-text { font-size: 15px !important; overflow: hidden; text-overflow: ellipsis; }
-            .top-bar-divider { display: none !important; }
             .top-bar-actions { width: auto !important; flex: none !important; gap: 6px !important; justify-content: flex-end !important; }
             .top-bar-actions > button { height: 34px !important; min-width: 34px; padding: 0 9px !important; font-size: 12px !important; border-radius: 10px !important; }
             .admin-users-data-btn span, .help-top-txt { display: none !important; }
@@ -5490,20 +5346,6 @@
         #chitFestiveCorners { position:fixed; inset:0; pointer-events:none; z-index:19; display:none; }
         html.chit-christmas-month body.portal-active #chitFestiveCorners { display:block; }
 
-        .chit-gift-corner { position:relative; align-self:flex-end; margin:0 8px 0 0; width:48px; height:48px; padding:4px; border:1px solid #c99b50; border-radius:14px; background:linear-gradient(145deg,#173d31,#10251e); cursor:pointer; color:#fff; font-size:28px; line-height:1; }
-        .chit-gift-corner:hover { transform:scale(1.05); }
-        .chit-greeting { width:min(340px,calc(100% - 40px)); box-sizing:border-box; border:1px solid #d9b968; border-radius:24px; padding:30px 24px; background:radial-gradient(ellipse at top,#245843,#0a211b 75%); color:#fff5dc; text-align:center; box-shadow:0 20px 80px #0009; }
-        .chit-greeting[open] { animation:chitGreetingReveal .45s ease-out both; }
-        .chit-greeting::backdrop { background:rgba(0,0,0,.65); }
-        .chit-greeting h2 { color:#f7d78b; font-size:30px; margin:16px 0; }
-        .chit-greeting p { line-height:1.6; margin:12px 0; }
-        .chit-greeting button { margin-top:16px; padding:10px 24px; border:0; border-radius:20px; background:#f3d18a; color:#30200e; font-weight:700; cursor:pointer; }
-        .chit-greeting-art { font-size:54px; animation:chitGiftReveal 1s ease-out both; }
-        .chit-greeting-stars { color:#ffe2a0; letter-spacing:10px; animation:chitGiftTwinkle 2s ease-in-out infinite alternate; }
-        @keyframes chitGreetingReveal { from { opacity:0; transform:scale(.85) translateY(12px); } to { opacity:1; transform:none; } }
-        @keyframes chitGiftReveal { from { transform:scale(.5) rotate(-12deg); opacity:0; } to { transform:none; opacity:1; } }
-        @keyframes chitGiftTwinkle { from { opacity:.45; } to { opacity:1; } }
-        @media(prefers-reduced-motion:reduce) { .chit-greeting[open],.chit-greeting-art,.chit-greeting-stars { animation:none; } }
     </style>
 <script>
     try { document.documentElement.classList.toggle('chit-christmas-month', localStorage.getItem('chit_current_month') === '2'); } catch(e) {}
@@ -5913,22 +5755,6 @@
     </form>
 </div>
 
-<!-- Admin Announcement Edit Modal -->
-<div id="adminNoticeModal">
-    <div class="admin-modal-card">
-        <div class="modal-header-flex">
-            <h3 class="modal-title-text"><i class='bx bxs-megaphone'></i> Update Announcements</h3>
-            <button class="modal-close-icon" onclick="closeAdminNoticeModal()">&times;</button>
-        </div>
-        <textarea id="noticeInputText" class="admin-textarea" placeholder="Enter notice alerts separated by commas..."></textarea>
-        <p class="modal-hint-text">💡 Separate each notice with a comma (,). E.g: <i>Auction on 5th 8:00 PM, Monthly Due target 10th</i></p>
-        <div class="modal-action-btns">
-            <button class="btn-modal-cancel" onclick="closeAdminNoticeModal()">Cancel</button>
-            <button class="btn-modal-save" onclick="saveAdminNoticeModal()">Update Live Notice</button>
-        </div>
-    </div>
-</div>
-
 <div class="container" id="authContainer">
     <div class="lamp-wrapper">
         <div class="lamp-hint" id="lampHint">👇 Pull the cord</div>
@@ -6061,25 +5887,6 @@
         <div class="portal-top-bar">
             <div class="welcome-left-group">
                 <h1 class="portal-welcome-text" id="portalWelcomeTitle">Welcome to Bhagath</h1>
-                <div class="top-bar-divider"></div>
-            </div>
-
-            <!-- Sliding Announcements Ticker (Clean as before) -->
-            <div class="announcement-ticker-container">
-                <div class="ticker-track" id="announcementTrack">
-                    <span class="ticker-item"><i class='bx bxs-megaphone'></i> Month 01 Auction on the 5th @ 8:00 PM</span>
-                    <span class="ticker-dot"></span>
-                    <span class="ticker-item"><i class='bx bxs-badge-check'></i> 50K Chit Group • 20 Members Enrolled</span>
-                    <span class="ticker-dot"></span>
-                    <span class="ticker-item"><i class='bx bxs-calendar'></i> Monthly Due Target: 10th of every month</span>
-                    <span class="ticker-dot"></span>
-                    <span class="ticker-item"><i class='bx bxs-megaphone'></i> Month 01 Auction on the 5th @ 8:00 PM</span>
-                    <span class="ticker-dot"></span>
-                    <span class="ticker-item"><i class='bx bxs-badge-check'></i> 50K Chit Group • 20 Members Enrolled</span>
-                    <span class="ticker-dot"></span>
-                    <span class="ticker-item"><i class='bx bxs-calendar'></i> Monthly Due Target: 10th of every month</span>
-                    <span class="ticker-dot"></span>
-                </div>
             </div>
 
             <div class="top-bar-actions">
@@ -6087,10 +5894,6 @@
                 <button class="admin-users-data-btn" id="adminUsersDataBtn" onclick="openUsersDataModal()" title="Bhagath: View & Verify Users Data">
                     <i class='bx bxs-user-detail'></i>
                     <span>Users Data</span>
-                </button>
-                <!-- Tiny subtle edit pencil icon on the side for Admin -->
-                <button class="admin-edit-tiny-btn" id="adminEditNoticeBtn" onclick="editAnnouncement()" title="Edit Announcement">
-                    <i class='bx bx-pencil'></i>
                 </button>
                 <button class="help-top-btn" onclick="openHelpDesk()" title="Help">❓ <span class="help-top-txt">Help</span></button>
                 <button class="lang-toggle-btn" onclick="toggleLanguage()" data-no-i18n>తె</button>
@@ -6226,7 +6029,7 @@
     const FB_SHARED = {
         chit_auction_state: 'auction', chit_auction_history: 'history', chit_current_month: 'month',
         chit_custom_auction_schedule: 'schedule', chit_monthly_banner: 'banner', chit_payment_qr: 'qr',
-        chit_group_announcements: 'announcements', chit_coadmins: 'coadmins'
+        chit_coadmins: 'coadmins'
     };
     // localStorage key (an object keyed by member name)  →  one private document per member
     const FB_SHARDED = {
@@ -6583,7 +6386,6 @@
         const keys = [...FB.dirty]; FB.dirty.clear();
         if (!portal || portal.style.display !== 'block') return;
         if (keys.includes('chit_auction_chat')) { try { renderAuctionChat(); } catch(e) {} }
-        if (keys.includes('chit_group_announcements')) { try { loadAnnouncements(); } catch(e) {} }
         if (!keys.some(k => k !== 'chit_auction_chat')) return;
         if (keys.includes('chit_auction_state')) { try { handleIncomingLiveSync({ type: 'STORAGE_CHANGE' }); } catch(e) {} }
         const ae = document.activeElement;
@@ -7309,74 +7111,6 @@
     
     
             // =========================================
-    // ANNOUNCEMENTS DATA & ENGINE
-    // =========================================
-    const defaultAnnouncements = [
-        "Month 01 Auction on the 5th @ 8:00 PM",
-        "50K Chit Group • 20 Members Enrolled",
-        "Monthly Due Target: 10th of every month"
-    ];
-
-    function loadAnnouncements() {
-        try {
-            const saved = JSON.parse(localStorage.getItem('chit_group_announcements') || 'null');
-            const list = (saved && Array.isArray(saved) && saved.length > 0) ? saved : defaultAnnouncements;
-            const track = document.getElementById('announcementTrack');
-            if (!track) return;
-
-            let html = '';
-            // Pass 1
-            list.forEach(item => {
-                html += `<span class="ticker-item"><i class='bx bxs-megaphone'></i> ${item}</span><span class="ticker-dot"></span>`;
-            });
-            // Pass 2 (for smooth infinite marquee)
-            list.forEach(item => {
-                html += `<span class="ticker-item"><i class='bx bxs-megaphone'></i> ${item}</span><span class="ticker-dot"></span>`;
-            });
-
-            track.innerHTML = html;
-        } catch(e) {
-            console.error("Announcement load error:", e);
-        }
-    }
-
-    function editAnnouncement() {
-        const modal = document.getElementById('adminNoticeModal');
-        const textarea = document.getElementById('noticeInputText');
-        if (!modal || !textarea) return;
-
-        let list = defaultAnnouncements;
-        try {
-            const saved = JSON.parse(localStorage.getItem('chit_group_announcements') || 'null');
-            if (saved && Array.isArray(saved) && saved.length > 0) list = saved;
-        } catch(e){}
-
-        textarea.value = list.join(', ');
-        modal.style.display = 'grid';
-    }
-
-    function closeAdminNoticeModal() {
-        const modal = document.getElementById('adminNoticeModal');
-        if (modal) modal.style.display = 'none';
-    }
-
-    function saveAdminNoticeModal() {
-        const textarea = document.getElementById('noticeInputText');
-        if (!textarea) return;
-        const val = textarea.value.trim();
-        if (val.length) {
-            const list = val.split(',').map(s => s.trim()).filter(s => s.length > 0);
-            if (list.length > 0) {
-                localStorage.setItem('chit_group_announcements', JSON.stringify(list));
-                loadAnnouncements();
-                closeAdminNoticeModal();
-                alert("Announcements updated live! 🎉");
-            }
-        }
-    }
-
-    
-    
     // =========================================
     // MONTHLY PAYMENT & VERIFICATION ENGINE (NO UTR NEEDED)
     // =========================================
@@ -10394,7 +10128,6 @@
             // Home Page renders balanced container: Banner + 2-Column Grid
             canvas.innerHTML = `
                 <div class="home-wrapper-compact">
-                    ${(getCurrentChitMonth() === 2) ? `<button type="button" class="chit-gift-corner" aria-label="Open Christmas surprise" onclick="this.nextElementSibling.showModal()">🎁</button><dialog class="chit-greeting" aria-label="Christmas greetings"><div class="chit-greeting-stars" aria-hidden="true">✦ ✧ ✦</div><div class="chit-greeting-art" aria-hidden="true">🎄</div><h2>Merry Christmas!</h2><p>May this festive season bring joy, peace and prosperity to you and your family.</p><p>Warm wishes from<br><strong>50K ChitVault</strong></p><form method="dialog"><button type="submit">Close</button></form></dialog>` : ''}
                     ${(getCurrentChitMonth() === 2) ? `<div class="chit-december-snow" aria-hidden="true">${Array.from({length: 26}, (_, i) => `<span style="left:${(i * 37 + 9) % 98}%;width:${3 + i % 4}px;height:${3 + i % 4}px;--snow-drift:${i % 2 ? -24 : 30}px;animation-duration:${13 + i % 7}s;animation-delay:-${(i * 2.3).toFixed(1)}s"></span>`).join('')}</div>` : ''}
                     ${generateInstallChipHtml()}
                     ${generatePushChipHtml()}
@@ -11468,17 +11201,11 @@
 
         // Admin Ticker & Users Data button access (visible only for Admin / Bhagath)
         const isAdmin = username.toLowerCase().includes('admin') || username.toLowerCase().includes('bhagath');
-        const editBtn = document.getElementById('adminEditNoticeBtn');
-        if (editBtn) {
-            editBtn.style.display = isAdmin ? 'flex' : 'none';
-        }
         const usersBtn = document.getElementById('adminUsersDataBtn');
         if (usersBtn) {
             usersBtn.style.display = (isAdmin || isStaffUser()) ? 'inline-flex' : 'none';
         }
 
-        // 1. Load Announcements live
-        loadAnnouncements();
 
         // 2. Direct automatic activation of Home Tab
         const homeBtn = document.querySelector('.nav-btn[data-tab="home"]');

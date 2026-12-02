@@ -5358,7 +5358,7 @@
             .banner-fairy-canopy-svg { height: 28px; }
             .banner-fairy-canopy-svg .fairy-wire-path { stroke-width: .85; }
             .banner-fairy-canopy-svg #chitGoldenBulb ellipse { filter: drop-shadow(0 0 2px #ffd477) drop-shadow(0 0 3px #ffb52e) !important; }
-            .chit-december-snow span:nth-child(n+13) { display: none; }
+            .chit-december-snow span:nth-child(n+21) { display: none; }
         }
         @media (prefers-reduced-motion: reduce) { .chit-december-snow { display: none; } }
         /* December-only decorative overlays; no layout or input changes. */
@@ -5375,6 +5375,15 @@
         #chitFestiveCorners { position:fixed; inset:0; pointer-events:none; z-index:19; display:none; }
         html.chit-christmas-month body.portal-active #chitFestiveCorners { display:block; }
 
+
+        /* Month 2 navigation decorations: no layout or data changes. */
+        #chitNavSnow, #chitNavHat { display:none; position:absolute; pointer-events:none; }
+        html.chit-christmas-month body.portal-active #chitNavSnow { display:block; top:-4px; left:9px; right:9px; height:8px; z-index:8; border-radius:50% 45% 35% 40%; background: radial-gradient(ellipse at 15% 35%, #fff 0 35%, transparent 72%) 0 0/38px 8px repeat-x, linear-gradient(180deg,#f7fbff,#c7d8e7 65%,transparent); opacity:.9; }
+        html.chit-christmas-month body.portal-active #chitNavHat { display:block; top:-12px; left:0; width:26px; height:21px; z-index:9; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2062%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22r%22%20x2%3D%22.8%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ff6262%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23d51c32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23820b20%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22w%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cbd5e1%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M9%2045%20Q12%2012%2034%207%20Q55%200%2069%2032%20Q53%2020%2047%2029%20L58%2045Z%22%20fill%3D%22url%28%23r%29%22%20stroke%3D%22%2399172a%22%2F%3E%3Cpath%20d%3D%22M9%2044%20Q29%2039%2055%2043%20Q64%2044%2062%2053%20Q60%2058%208%2057%20Q2%2055%203%2049Z%22%20fill%3D%22url%28%23w%29%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2233%22%20r%3D%229%22%20fill%3D%22url%28%23w%29%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; transition:transform .32s ease; }
+        .chit-nav-flake { position:fixed; pointer-events:none; z-index:210; color:#f4f8ff; font-size:11px; line-height:1; animation:chitNavBurst .65s ease-out both; }
+        html:not(.chit-christmas-month) .chit-nav-flake { display:none; }
+        @keyframes chitNavBurst { from { transform:translate(-50%,-50%) scale(.6); opacity:.85; } to { transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.85); opacity:0; } }
+        @media(prefers-reduced-motion:reduce) { #chitNavHat { transition:none !important; } .chit-nav-flake { display:none !important; } }
     </style>
 <script>
     try { document.documentElement.classList.toggle('chit-christmas-month', localStorage.getItem('chit_current_month') === '2'); } catch(e) {}
@@ -10159,7 +10168,7 @@
             // Home Page renders balanced container: Banner + 2-Column Grid
             canvas.innerHTML = `
                 <div class="home-wrapper-compact">
-                    ${(getCurrentChitMonth() === 2) ? `<div class="chit-december-snow" aria-hidden="true">${Array.from({length: 26}, (_, i) => `<span style="left:${(i * 37 + 9) % 98}%;width:${3 + i % 4}px;height:${3 + i % 4}px;--snow-drift:${i % 2 ? -24 : 30}px;animation-duration:${13 + i % 7}s;animation-delay:-${(i * 2.3).toFixed(1)}s"></span>`).join('')}</div>` : ''}
+                    ${(getCurrentChitMonth() === 2) ? `<div class="chit-december-snow" aria-hidden="true">${Array.from({length: 36}, (_, i) => `<span style="left:${(i * 37 + 9) % 98}%;width:${3 + i % 4}px;height:${3 + i % 4}px;--snow-drift:${i % 2 ? -24 : 30}px;animation-duration:${13 + i % 7}s;animation-delay:-${(i * 2.3).toFixed(1)}s"></span>`).join('')}</div>` : ''}
                     ${generateInstallChipHtml()}
                     ${generatePushChipHtml()}
                     ${generateApprovalHomeAlertHtml()}
@@ -12307,6 +12316,42 @@
             b.classList.toggle('is-offscreen', r.bottom < 0 || r.top > window.innerHeight);
         });
     }, 1000);
+</script>
+<script>
+(() => {
+ const nav = document.getElementById('nav');
+ if (!nav) return;
+ const snow = document.createElement('div'), hat = document.createElement('div');
+ snow.id='chitNavSnow'; hat.id='chitNavHat';
+ for(const el of [snow,hat]) { el.setAttribute('aria-hidden','true'); nav.appendChild(el); }
+ const festive=()=>document.documentElement.classList.contains('chit-christmas-month') && document.body.classList.contains('portal-active');
+ function positionHat(){
+   if(!festive()) return;
+   const active=nav.querySelector('.nav-btn.active');
+   if(!active) return;
+   const a=active.getBoundingClientRect(), n=nav.getBoundingClientRect();
+   if(!a.width || !n.width) return;
+   hat.style.transform=`translateX(${a.left-n.left+a.width/2-13}px) rotate(-13deg)`;
+ }
+ const observer=new MutationObserver(positionHat);
+ observer.observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+ if(window.ResizeObserver) new ResizeObserver(positionHat).observe(nav);
+ window.addEventListener('resize',positionHat);
+ nav.addEventListener('click',e=>{
+   const btn=e.target.closest('.nav-btn');
+   if(!btn || !festive() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+   const r=btn.getBoundingClientRect();
+   for(let i=0;i<6;i++){
+     const f=document.createElement('span'); f.className='chit-nav-flake'; f.textContent='❄'; f.setAttribute('aria-hidden','true');
+     f.style.left=(r.left+r.width/2)+'px'; f.style.top=(r.top+10)+'px';
+     f.style.setProperty('--dx',((i-2.5)*11)+'px'); f.style.setProperty('--dy',(-18-(i%3)*12)+'px');
+     document.body.appendChild(f); setTimeout(()=>f.remove(),750);
+   }
+ });
+ positionHat();
+})();
 </script>
 </body>
 </html>

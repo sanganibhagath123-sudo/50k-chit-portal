@@ -1175,6 +1175,35 @@
             box-shadow: 0 12px 30px rgba(212, 175, 55, 0.15);
         }
 
+        /* Match the banner frame to the intrinsic image ratio. */
+        .festival-banner-strip.image-fit-banner {
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            display: block;
+        }
+        .festival-banner-strip.image-fit-banner .banner-main-img {
+            position: relative;
+            inset: auto;
+            width: 100%;
+            height: auto;
+        }
+        .banner-image-text-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+        @media (max-width: 640px) {
+            .banner-image-text-layer { padding: 12px 14px; }
+        }
+        @media (max-width: 600px) {
+            .banner-image-text-layer { flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; }
+        }
+
         /* Realistic Image Background showing the complete banner */
         .banner-main-img {
             position: absolute;
@@ -10068,8 +10097,8 @@
                 const cleanBadge = (bannerData.badge || '').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').trim();
 
                 bannerHtml = `
-                    <div class="festival-banner-strip ${bannerData.animate !== false ? 'is-animated' : ''}">
-                        <img class="banner-main-img" src="${bannerImgSrc}" onerror="this.style.display='none'" alt="Festival Banner" />
+                    <div class="festival-banner-strip image-fit-banner ${bannerData.animate !== false ? 'is-animated' : ''}">
+                        <img class="banner-main-img" src="${bannerImgSrc}" onerror="this.style.display='none';this.parentElement.classList.remove('image-fit-banner')" alt="Festival Banner" />
                         <div class="banner-glass-sheen"></div>
                         ${bannerData.animate !== false ? '<div class="banner-shine"></div>' : ''}
                         ${hasAnyText ? `<div class="banner-scrim-overlay"></div>` : ''}
@@ -10104,6 +10133,7 @@
                         <!-- Soft Ambient Festive Sparkles (Stationary, gentle warm glow) -->
                         <div class="banner-soft-sparkles"></div>` : ''}
 
+                        <div class="banner-image-text-layer">
                         ${hasAnyText ? `
                         <div class="banner-left-content">
                             <div class="banner-emblem-box">
@@ -10121,6 +10151,7 @@
                             <span>${cleanBadge}</span>
                         </div>
                         ` : ''}
+                        </div>
                     </div>
                 `;
             }

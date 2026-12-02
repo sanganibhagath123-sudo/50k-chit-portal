@@ -7647,32 +7647,7 @@ html.chit-christmas-month .home-dashboard-grid .chit-card-snow { pointer-events:
             ${e.utr ? `<div class="l"><span>UTR</span><b>${pbEsc(e.utr)}</b></div>` : (e.method === 'cash' ? `<div class="l"><span>Mode</span><b>Cash</b></div>` : '')}
             <div class="v">✔ Verified by ${pbEsc(e.verifiedBy || 'Bhagath')}${e.verifiedAt ? ' on ' + pbEsc(e.verifiedAt) : ''}</div>
             <button onclick="window.print()">Print / Save PDF</button>
-            </div><script>
-(()=>{
-const states=new WeakMap(); let active=null;
-const festive=()=>document.documentElement.classList.contains('chit-christmas-month');
-function paint(el,s){
- const holes=s.points.map(p=>`radial-gradient(circle 12px at ${p.x}% ${p.y}%, transparent 75%, black 100%)`);
- el.style.maskImage=holes.join(','); el.style.maskComposite=holes.length?'intersect':'';
-}
-function rub(e){
- if(!active||active.id!==e.pointerId||!festive())return;
- const el=active.el,r=el.getBoundingClientRect(); if(!r.width||!r.height)return;
- const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
- if(x< -10||x>110||y< -50||y>150)return;
- const s=states.get(el); const last=s.points.at(-1);
- if(last&&Math.hypot((x-last.x)*r.width/100,(y-last.y)*r.height/100)<4)return;
- s.points.push({x,y}); if(s.points.length>100)s.points.shift(); paint(el,s);
- clearTimeout(s.timer); s.timer=setTimeout(()=>{const refill=()=>{if(!el.isConnected||!festive())return;s.points.shift();paint(el,s);if(s.points.length)s.timer=setTimeout(refill,100);};refill();},30000);
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<3;i++){const d=document.createElement('i');d.className='chit-snow-dust';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';d.style.setProperty('--dx',(Math.random()*24-12)+'px');document.body.append(d);setTimeout(()=>d.remove(),600);}}
-}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('.chit-card-snow');if(!el||!festive()||!e.isPrimary)return; e.preventDefault();e.stopPropagation();if(!states.has(el))states.set(el,{points:[],timer:null});active={el,id:e.pointerId};el.setPointerCapture(e.pointerId);rub(e);},true);
-document.addEventListener('pointermove',e=>{if(active&&active.id===e.pointerId){e.preventDefault();rub(e);}}, {passive:false});
-for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{if(active&&active.id===e.pointerId)active=null;});
-document.addEventListener('click',e=>{if(e.target.closest('.chit-card-snow')&&festive()){e.preventDefault();e.stopPropagation();}},true);
-})();
-</script>
-</body></html>`);
+            </div></body></html>`);
         w.document.close();
     }
 
@@ -12394,6 +12369,31 @@ document.addEventListener('click',e=>{if(e.target.closest('.chit-card-snow')&&fe
    }
  });
  positionHat();
+})();
+</script>
+<script>
+(()=>{
+const states=new WeakMap(); let active=null;
+const festive=()=>document.documentElement.classList.contains('chit-christmas-month');
+function paint(el,s){
+ const holes=s.points.map(p=>`radial-gradient(circle 12px at ${p.x}% ${p.y}%, transparent 75%, black 100%)`);
+ el.style.maskImage=holes.join(','); el.style.maskComposite=holes.length?'intersect':'';
+}
+function rub(e){
+ if(!active||active.id!==e.pointerId||!festive())return;
+ const el=active.el,r=el.getBoundingClientRect(); if(!r.width||!r.height)return;
+ const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+ if(x< -10||x>110||y< -50||y>150)return;
+ const s=states.get(el); const last=s.points.at(-1);
+ if(last&&Math.hypot((x-last.x)*r.width/100,(y-last.y)*r.height/100)<4)return;
+ s.points.push({x,y}); if(s.points.length>100)s.points.shift(); paint(el,s);
+ clearTimeout(s.timer); s.timer=setTimeout(()=>{const refill=()=>{if(!el.isConnected||!festive())return;s.points.shift();paint(el,s);if(s.points.length)s.timer=setTimeout(refill,100);};refill();},30000);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<3;i++){const d=document.createElement('i');d.className='chit-snow-dust';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';d.style.setProperty('--dx',(Math.random()*24-12)+'px');document.body.append(d);setTimeout(()=>d.remove(),600);}}
+}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.chit-card-snow');if(!el||!festive()||!e.isPrimary)return; e.preventDefault();e.stopPropagation();if(!states.has(el))states.set(el,{points:[],timer:null});active={el,id:e.pointerId};el.setPointerCapture(e.pointerId);rub(e);},true);
+document.addEventListener('pointermove',e=>{if(active&&active.id===e.pointerId){e.preventDefault();rub(e);}}, {passive:false});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{if(active&&active.id===e.pointerId)active=null;});
+document.addEventListener('click',e=>{if(e.target.closest('.chit-card-snow')&&festive()){e.preventDefault();e.stopPropagation();}},true);
 })();
 </script>
 </body>

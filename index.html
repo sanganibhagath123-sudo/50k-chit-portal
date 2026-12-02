@@ -5487,17 +5487,23 @@
         @media (prefers-reduced-motion: reduce) { .chit-december-snow { display: block; } .chit-december-snow span { display: none !important; } }
 
 
-        .chit-december-snow span { background: #fff; box-shadow: 0 0 5px 1px rgba(255,255,255,.75); }
-        @keyframes chitDecemberFall { 0% { transform:translate3d(0,0,0);opacity:0 } 12% {opacity:.95} 85% {opacity:.85} 100% {transform:translate3d(var(--snow-drift,18px),calc(100vh + 16px),0);opacity:0} }
         #chitFestiveCorners { position:fixed; inset:0; pointer-events:none; z-index:19; display:none; }
         html.chit-christmas-month body.portal-active #chitFestiveCorners { display:block; }
-        .chit-gift { height:76px; margin:8px 0; display:flex; align-items:center; justify-content:center; gap:16px; color:#d9b968; font-weight:700; letter-spacing:1px; pointer-events:none; }
-        .chit-gift svg { width:80px; height:72px; overflow:visible; }
-        .chit-gift-lid { animation:chitGiftOpen 5s ease-in-out infinite; transform-origin:40px 32px; }
-        .chit-gift-stars { animation:chitGiftStars 5s ease-in-out infinite; }
-        @keyframes chitGiftOpen { 0%,18%,90%,100% {transform:translateY(0)} 40%,70% {transform:translate(-8px,-15px) rotate(-14deg)} }
-        @keyframes chitGiftStars { 0%,20%,90%,100% {opacity:0;transform:translateY(8px)} 45%,70% {opacity:1;transform:translateY(-5px)} }
-        @media(prefers-reduced-motion:reduce) { .chit-gift-lid,.chit-gift-stars {animation:none} }
+
+        .chit-gift-corner { position:relative; align-self:flex-end; margin:0 8px 0 0; width:48px; height:48px; padding:4px; border:1px solid #c99b50; border-radius:14px; background:linear-gradient(145deg,#173d31,#10251e); cursor:pointer; color:#fff; font-size:28px; line-height:1; }
+        .chit-gift-corner:hover { transform:scale(1.05); }
+        .chit-greeting { width:min(340px,calc(100% - 40px)); box-sizing:border-box; border:1px solid #d9b968; border-radius:24px; padding:30px 24px; background:radial-gradient(ellipse at top,#245843,#0a211b 75%); color:#fff5dc; text-align:center; box-shadow:0 20px 80px #0009; }
+        .chit-greeting[open] { animation:chitGreetingReveal .45s ease-out both; }
+        .chit-greeting::backdrop { background:rgba(0,0,0,.65); }
+        .chit-greeting h2 { color:#f7d78b; font-size:30px; margin:16px 0; }
+        .chit-greeting p { line-height:1.6; margin:12px 0; }
+        .chit-greeting button { margin-top:16px; padding:10px 24px; border:0; border-radius:20px; background:#f3d18a; color:#30200e; font-weight:700; cursor:pointer; }
+        .chit-greeting-art { font-size:54px; animation:chitGiftReveal 1s ease-out both; }
+        .chit-greeting-stars { color:#ffe2a0; letter-spacing:10px; animation:chitGiftTwinkle 2s ease-in-out infinite alternate; }
+        @keyframes chitGreetingReveal { from { opacity:0; transform:scale(.85) translateY(12px); } to { opacity:1; transform:none; } }
+        @keyframes chitGiftReveal { from { transform:scale(.5) rotate(-12deg); opacity:0; } to { transform:none; opacity:1; } }
+        @keyframes chitGiftTwinkle { from { opacity:.45; } to { opacity:1; } }
+        @media(prefers-reduced-motion:reduce) { .chit-greeting[open],.chit-greeting-art,.chit-greeting-stars { animation:none; } }
     </style>
 <script>
     try { document.documentElement.classList.toggle('chit-christmas-month', localStorage.getItem('chit_current_month') === '2'); } catch(e) {}
@@ -10388,13 +10394,13 @@
             // Home Page renders balanced container: Banner + 2-Column Grid
             canvas.innerHTML = `
                 <div class="home-wrapper-compact">
+                    ${(getCurrentChitMonth() === 2) ? `<button type="button" class="chit-gift-corner" aria-label="Open Christmas surprise" onclick="this.nextElementSibling.showModal()">🎁</button><dialog class="chit-greeting" aria-label="Christmas greetings"><div class="chit-greeting-stars" aria-hidden="true">✦ ✧ ✦</div><div class="chit-greeting-art" aria-hidden="true">🎄</div><h2>Merry Christmas!</h2><p>May this festive season bring joy, peace and prosperity to you and your family.</p><p>Warm wishes from<br><strong>50K ChitVault</strong></p><form method="dialog"><button type="submit">Close</button></form></dialog>` : ''}
                     ${(getCurrentChitMonth() === 2) ? `<div class="chit-december-snow" aria-hidden="true">${Array.from({length: 26}, (_, i) => `<span style="left:${(i * 37 + 9) % 98}%;width:${3 + i % 4}px;height:${3 + i % 4}px;--snow-drift:${i % 2 ? -24 : 30}px;animation-duration:${13 + i % 7}s;animation-delay:-${(i * 2.3).toFixed(1)}s"></span>`).join('')}</div>` : ''}
                     ${generateInstallChipHtml()}
                     ${generatePushChipHtml()}
                     ${generateApprovalHomeAlertHtml()}
                     ${generateSuretyHomeAlertHtml()}
                     ${bannerHtml}
-                    ${(getCurrentChitMonth() === 2) ? `<div class="chit-gift" aria-hidden="true"><svg viewBox="0 0 80 72"><g class="chit-gift-stars" fill="#ffe39a"><path d="M40 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="17" cy="15" r="2"/><circle cx="62" cy="9" r="3"/><circle cx="55" cy="22" r="2"/></g><rect x="13" y="35" width="54" height="32" rx="4" fill="#a71930"/><rect x="34" y="35" width="12" height="32" fill="#e9bc55"/><g class="chit-gift-lid"><rect x="9" y="27" width="62" height="12" rx="3" fill="#d02b40"/><rect x="34" y="27" width="12" height="12" fill="#f4d17b"/><path d="M40 27C13 24 23 7 40 27C57 7 67 24 40 27" fill="none" stroke="#f4d17b" stroke-width="4"/></g></svg><span>Merry Christmas</span></div>` : ''}
                     <!-- 2-Column Responsive Grid -->
                     <div class="home-dashboard-grid">
                     

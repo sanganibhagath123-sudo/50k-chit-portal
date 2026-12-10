@@ -4148,6 +4148,12 @@
         }
         .streak-badge.is-perfect { color: #0b0c10; background: linear-gradient(135deg, #ffd700, #f59e0b); border-color: transparent; }
         .streak-badge.is-late { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+        .member-achievements { display:inline-flex; align-items:center; gap:2px; flex:none; padding:0; border:0; background:none; font-size:12px; line-height:1; cursor:pointer; white-space:nowrap; }
+        .member-achievements sup { font-size:9px; font-weight:800; }
+        .achievement-d { color:#75dfff; text-shadow:0 0 5px #38bdf8; }
+        .achievement-f { color:#ffae52; }
+        .achievement-l { color:#fb8181; }
+        .member-status-chip:has(.member-achievements) .chip-left { gap:4px; }
         .streak-mini { font-size: 11px; font-weight: 800; color: #fb923c; margin-left: 4px; white-space: nowrap; }
         .pf-badge.is-co { color: #93c5fd; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.45); }
 
@@ -6393,6 +6399,7 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
     function fbAttach() {
         fbDetach();
         const F = FB.F, db = FB.db;
+        FB.badgeHistory = null; FB.badgeBoardReady = false;
         FB.gotMembers = false;
         FB.firstSeen = new Set();
         Object.entries(FB_SHARED).forEach(([k, name]) => {
@@ -6405,6 +6412,8 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
         });
         FB.unsubs.push(F.onSnapshot(F.doc(db, 'shared', 'board'), snap => {
             FB.board = snap.exists() ? snap.data() : {};
+            if (!snap.metadata.fromCache) { FB.badgeBoardReady = true; publishMemberBadges(); }
+            fbScheduleRefresh('member_badges');
             fbRebuildShard('chit_monthly_payments');
             fbRebuildShard('chit_surety');
         }, fbListenError));
@@ -6424,7 +6433,7 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
             });
             arr.sort((a, b) => (a.requestedAt || 0) - (b.requestedAt || 0));
             FB.last.members = arr;
-            FB.gotMembers = true;
+            FB.gotMembers = true; queueMicrotask(publishMemberBadges);
             fbApply('chit_50k_members', JSON.stringify(arr));
             fbScheduleNameBackfill();
         }, fbListenError));
@@ -6448,9 +6457,9 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
         Object.entries(FB_SHARDED).forEach(([k, coll]) => {
             FB.shardData[coll] = {};
             const onDoc = snap => { FB.shardData[coll] = snap.exists() ? { [FB.username]: fbParseShard(coll, snap.data()) } : {}; fbRebuildShard(k); };
-            const onColl = qs => { const m = {}; qs.forEach(d => { m[d.id] = fbParseShard(coll, d.data()); }); FB.shardData[coll] = m; fbRebuildShard(k); };
+            const onColl = qs => { const m = {}; qs.forEach(d => { m[d.id] = fbParseShard(coll, d.data()); }); FB.shardData[coll] = m; fbRebuildShard(k); if (coll === 'passbook' && !qs.metadata.fromCache && !qs.metadata.hasPendingWrites) { FB.badgeHistory = m; publishMemberBadges(); } };
             const unsub = fbCanReadAll(coll)
-                ? F.onSnapshot(F.collection(db, coll), onColl, fbListenError)
+                ? F.onSnapshot(F.collection(db, coll), { includeMetadataChanges: true }, onColl, fbListenError)
                 : F.onSnapshot(F.doc(db, coll, FB.username), onDoc, fbListenError);
             FB.shardUnsubs.push(unsub);
         });
@@ -8589,6 +8598,7 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
             dividend: approveDue.dividend, base: CHIT_BASE_SHARE,
             timestamp: ledger[userKey].timestamp || new Date().toLocaleDateString('en-IN'),
             verifiedAt: new Date().toLocaleDateString('en-IN'),
+            badgeApprovedTs: Date.now(),
             verifiedBy: currentActorName(),
             utr: ledger[userKey].utr || '', method: ledger[userKey].method || 'upi',
             onTime: ledger[userKey].onTime !== false
@@ -8772,7 +8782,7 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
                             <span class="member-name-text"${isStaffUser() ? ` title="@${pbEsc(rawName)}"` : ''}>${showFull ? pbEsc(fullName) : pbEsc(rawName)}</span>
                         </span>
                         ${wonM ? `<span class="won-badge" title="Won Month ${pbPad(wonM)}">🏆 M${pbPad(wonM)}</span>` : ''}
-                        ${streakBadgeHtml(rawName, true)}
+                        ${memberAchievementHtml(rawName, fullName)}
                     </div>
                     <span class="member-chip-pill ${pillClass}">${pillText}</span>
                 </div>
@@ -11547,6 +11557,46 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
         return { streak, onTimeCount, lateCount, paidCount: paid.length };
     }
 
+    // Public badge summary only; private payment records stay private.
+    function buildMemberBadges(history, members) {
+        const result = {};
+        const norm = x => String(x || '').toLowerCase().trim().replace(/\s+/g, ' ');
+        const sagar = members.find(m => [m.username, m.fullName].some(n => norm(n) === 'gandam sagar'));
+        const sagarKey = sagar ? norm(sagar.username) : '';
+        for (let month = 1; month <= 20; month++) {
+            const paid = Object.keys(history).sort().filter(k => history[k]?.[month]?.status === 'verified');
+            let first = '';
+            if (month <= 2) { if (paid.includes(sagarKey)) first = sagarKey; }
+            else {
+                const ordered = paid.filter(k => Number(history[k][month].badgeApprovedTs) > 0).sort((a,b) => history[a][month].badgeApprovedTs - history[b][month].badgeApprovedTs || a.localeCompare(b));
+                first = ordered[0] || '';
+            }
+            paid.forEach(k => {
+                const e = history[k][month];
+                const badge = k === first ? 'd' : month === 1 || e.onTime === true ? 'f' : e.onTime === false ? 'l' : '';
+                if (badge) (result[k] ||= {})[month] = badge;
+            });
+        }
+        return result;
+    }
+    function publishMemberBadges() {
+        if (!FB.on || !FB.user || !FB.isAdmin || !FB.badgeBoardReady || !FB.badgeHistory || !FB.gotMembers) return;
+        const json = JSON.stringify(buildMemberBadges(FB.badgeHistory, FB.last.members || []));
+        if (FB.board.badgeSummary === json || FB.badgeSending === json) return;
+        FB.badgeSending = json;
+        FB.F.setDoc(FB.F.doc(FB.db, 'shared', 'board'), {badgeSummary: json}, {merge:true})
+            .catch(fbWriteError).finally(() => { if (FB.badgeSending === json) FB.badgeSending = null; });
+    }
+    function memberAchievementHtml(username, fullName) {
+        let data = {};
+        try { data = JSON.parse(FB.board.badgeSummary || '{}')[username.toLowerCase()] || {}; } catch(e) {}
+        const labels = {d:'💎 First approved',f:'🔥 On time',l:'⏳ Delayed'};
+        const entries = Object.entries(data).filter(([m,b]) => labels[b] && Number(m)>=1 && Number(m)<=20);
+        if (!entries.length) return '';
+        const title = (fullName || username) + '\n' + entries.map(([m,b]) => 'Month '+m+': '+labels[b]).join('\n');
+        const icons = ['d','f','l'].map(b => { const count = entries.filter(x=>x[1]===b).length; return count ? `<span class="achievement-${b}">${labels[b].split(' ')[0]}<sup>${count}</sup></span>` : ''; }).join('');
+        return `<button type="button" class="member-achievements" title="${pbEsc(title)}" onclick="alert(this.title)">${icons}</button>`;
+    }
     function streakBadgeHtml(username, compact) {
         const s = getPaymentStats(username);
         if (compact) return s.streak >= 2 ? `<span class="streak-mini" title="${s.streak} months on-time">🔥${s.streak}</span>` : '';

@@ -5424,6 +5424,14 @@
         .home-dashboard-grid .auction-card-compact .due-heading { background:none; color:#ffdc96 !important; -webkit-text-fill-color:#ffdc96; }
         .home-dashboard-grid .auction-card-compact .auction-timing-banner { background:rgba(10,9,8,.72); border-color:rgba(190,140,65,.4); }
         .home-dashboard-grid .auction-card-compact .btn-auction-room.is-locked { background:rgba(10,9,8,.8); border-color:#98723e; color:#e4d2b0; }
+
+        .directory-header-extras { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; max-width:100%; }
+        .directory-badge-legend { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; font-weight:600; color:#e2e8f0; }
+        .directory-badge-legend span { white-space:nowrap; }
+        [data-theme="light"] .directory-badge-legend { color:#334155; }
+        @media(max-width:600px) { .directory-header-extras { justify-content:flex-start; } .directory-badge-legend { font-size:10px; } }
+        #adminPaymentsPane .verify-table td, #adminPaymentsPane .verify-table th { color:#e2e8f0; }
+        [data-theme="light"] #adminPaymentsPane .verify-table td, [data-theme="light"] #adminPaymentsPane .verify-table th { color:#1e293b; }
 </style>
 <script>
     try { document.documentElement.classList.toggle('chit-christmas-month', localStorage.getItem('chit_current_month') === '2'); } catch(e) {}
@@ -8851,8 +8859,13 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
                             <div class="pool-subheading">Live Installment Status & Collection Progress</div>
                         </div>
                     </div>
+                    <div class="directory-header-extras">
+                        <div class="directory-badge-legend" aria-label="Payment badge meanings">
+                            <span>💎 First approved</span><span>🔥 On time</span><span>⏳ Delayed</span>
+                        </div>
                     <div style="font-size: 12px; font-weight: 700; color: #ffd700; background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.35); padding: 6px 14px; border-radius: 99px;">
                         ${members.length} / ${totalChitSlots} Registered Members
+                    </div>
                     </div>
                 </div>
 

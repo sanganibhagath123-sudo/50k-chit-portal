@@ -1720,7 +1720,10 @@
 
         /* CARD 2: Sapphire / Royal Blue Liquid Glass Theme (Auction Countdown) */
         .auction-card-compact {
-            background: linear-gradient(145deg, rgba(14, 25, 46, 0.88), rgba(16, 18, 32, 0.92));
+            background-color: #09152c;
+            background-image: radial-gradient(ellipse at 12% 8%, rgba(20, 225, 169, .34), transparent 48%), radial-gradient(ellipse at 88% 18%, rgba(151, 72, 235, .42), transparent 52%), radial-gradient(ellipse at 52% 100%, rgba(19, 131, 212, .38), transparent 58%), linear-gradient(145deg, #081a2c, #17122e);
+            background-size: 150% 150%;
+            animation: chitAuctionAurora 16s ease-in-out infinite alternate;
             border: 1px solid rgba(59, 130, 246, 0.35);
             backdrop-filter: blur(40px) saturate(200%);
             -webkit-backdrop-filter: blur(40px) saturate(200%);
@@ -1735,6 +1738,14 @@
             flex-direction: column;
             justify-content: space-between;
             height: 100%;
+        }
+
+        @keyframes chitAuctionAurora {
+            from { background-position: 0% 15%; }
+            to { background-position: 100% 85%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .auction-card-compact { animation: none; }
         }
 
         [data-theme="light"] .auction-card-compact {
@@ -9699,7 +9710,20 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
     }
 
     
+    // Display the next auction month without advancing the payment cycle.
+    function getCountdownAuctionMonth() {
+        const month = getCurrentChitMonth();
+        const st = getAuctionState();
+        const finished = !!st.winner && (!st.wonMonth || Number(st.wonMonth) === month);
+        return Math.min(CHIT_TOTAL_MONTHS, month + (finished ? 1 : 0));
+    }
+
     function updateAuctionCountdownDisplay() {
+        const heading = document.getElementById('homeAuctionMonthHeading');
+        if (heading) {
+            const label = `Month ${pbPad(getCountdownAuctionMonth())} Auction`;
+            if (heading.textContent !== label) heading.textContent = label;
+        }
         const now = new Date();
         const target = getNextAuctionDate();
         const diffMs = target - now;
@@ -10305,7 +10329,7 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
                                         <i class='bx bx-timer'></i>
                                     </div>
                                     <div>
-                                        <h3 class="due-heading">Month ${pbPad(getCurrentChitMonth())} Auction</h3>
+                                        <h3 class="due-heading" id="homeAuctionMonthHeading">Month ${pbPad(getCountdownAuctionMonth())} Auction</h3>
                                         <div class="due-subtext" id="auctionSubtext">Live Bidding Session • 5th @ 8:00 PM</div>
                                     </div>
                                 </div>

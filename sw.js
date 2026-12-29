@@ -1,16 +1,16 @@
 // 50K Chit Portal – service worker
 // Network-first: members always get the latest version; cached copy is used only when offline.
-const CACHE = 'chit-portal-v5';
-const CORE = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icon-192.png', './icon-512.png'];
+const CACHE = 'chit-portal-v6-festival-2027';
+const CORE = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icon-192.png?v=2027-festival-1', './icon-512.png?v=2027-festival-1', './icon-maskable-512.png?v=2027-festival-1', './apple-touch-icon.png?v=2027-festival-1'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('chit-portal-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -42,8 +42,8 @@ self.addEventListener('push', (event) => {
   const title = d.title || n.title || '50K Chit';
   const options = {
     body: d.body || n.body || '',
-    icon: './icon-192.png',
-    badge: './icon-192.png',
+    icon: './icon-192.png?v=2027-festival-1',
+    badge: './icon-192.png?v=2027-festival-1',
     tag: d.tag || 'chit',
     renotify: true,
     data: { url: self.registration.scope }

@@ -7,8 +7,8 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#0b0c10" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2027-festival-1" />
+    <link rel="icon" type="image/png" href="icon-192.png?v=2027-festival-1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5493,7 +5493,7 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
 </head>
 <body data-on="false">
 <div id="bootSplash" aria-live="polite">
-    <div class="boot-logo-wrap"><img src="icon-192.png" alt="" /></div>
+    <div class="boot-logo-wrap"><img src="icon-192.png?v=2027-festival-1" alt="" /></div>
     <div class="boot-title">50K Chit</div>
     <div class="boot-spin"></div>
     <div class="boot-msg" id="bootMsg">Opening your portal…</div>
@@ -11812,7 +11812,9 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+        const refreshChitWorker = () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => reg.update()).catch(() => {});
+        window.addEventListener('load', refreshChitWorker);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshChitWorker(); });
     }
 
     // =========================================
@@ -11931,7 +11933,7 @@ html.chit-christmas-month body.portal-active .portal-top-bar { background-image:
                 const perm = await Notification.requestPermission();
                 if (perm !== 'granted') { refreshPushUi(); return false; }
             }
-            const reg = await navigator.serviceWorker.register('sw.js');
+            const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
             await navigator.serviceWorker.ready;
             const messaging = await pushMessaging();
             const token = await PUSH.M.getToken(messaging, { vapidKey: FB_CFG.vapidKey, serviceWorkerRegistration: reg });
